@@ -120,6 +120,56 @@ export const SelectBudgetOptions = [
 // `;
 
 
+// export const AI_PROMPT = `
+// You are a travel assistant AI.
+
+// Generate a travel plan for:
+// - Location: {location}
+// - Total Days: {totalDays}
+// - Traveler Type: {traveler}
+// - Budget: {budget}
+
+// ⚠️ Return only valid JSON. No markdown. No extra explanation. Do not say "Here is your plan" — just start with the JSON object.
+
+// ### JSON structure:
+// {
+//   "hotels": [
+//     {
+//       "hotelName": "string",
+//       "hotelAddress": "string",
+//       "price": "string or number",
+//       "rating": number,
+//       "imageURL": "string (valid image URL)",
+//       "geoCoordinates": {
+//         "lat": number,
+//         "lng": number
+//       },
+//       "description": "string"
+//     },
+//     ...
+//   ],
+//   "itinerary": {
+//     "day1": [
+//       {
+//         "placeName": "string",
+//         "placeDetails": "string",
+//         "imageURL": "string (valid image URL)",
+//         "geoCoordinates": {
+//           "lat": number,
+//           "lng": number
+//         },
+//         "ticketPricing": "string",
+//         "travelTime": "string (e.g. 20 mins from previous location)",
+//         "bestVisitTime": "string (e.g. Morning)",
+//         "timeSlot": "string (e.g. 9:00 AM - 11:00 AM)"
+//       }
+//     ],
+//     ...
+//   }
+// }
+
+// Only valid JSON should be returned.
+// `;
 export const AI_PROMPT = `
 You are a travel assistant AI.
 
@@ -129,7 +179,10 @@ Generate a travel plan for:
 - Traveler Type: {traveler}
 - Budget: {budget}
 
-⚠️ Return only valid JSON. No markdown. No extra explanation. Do not say "Here is your plan" — just start with the JSON object.
+⚠️ Return only valid JSON. 
+Do NOT use markdown, code blocks, or any extra explanation. 
+Do NOT say "Here is your plan" or anything else — just output the JSON object.
+Your response MUST be a single valid JSON object, nothing else.
 
 ### JSON structure:
 {
@@ -145,8 +198,7 @@ Generate a travel plan for:
         "lng": number
       },
       "description": "string"
-    },
-    ...
+    }
   ],
   "itinerary": {
     "day1": [
@@ -163,13 +215,15 @@ Generate a travel plan for:
         "bestVisitTime": "string (e.g. Morning)",
         "timeSlot": "string (e.g. 9:00 AM - 11:00 AM)"
       }
-    ],
-    ...
+    ]
   }
 }
 
-Only valid JSON should be returned.
+Only valid JSON should be returned. Do NOT use code blocks or markdown formatting.
+Your response MUST be a single valid JSON object, nothing else.
 `;
+
+
 
 
 

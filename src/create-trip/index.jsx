@@ -17,7 +17,7 @@ import { useNavigate } from "react-router-dom";
 const CreateTrip = () => {
   const [place, setPlace] = useState();
   const [formData, setFormData] = useState([]);
-  const [loading, setLoading] = useState(false); // <-- Loading state
+  const [loading, setLoading] = useState(false); 
   const [openDialog, setOpenDialog] = useState(false);
   const navigate = useNavigate();
   const handleInputChange = (name, value) => {
@@ -54,55 +54,125 @@ const CreateTrip = () => {
       });
   };
 
-  const onGenerateTrip = async () => {
-    const user = localStorage.getItem("user");
-    if (!user) {
-      setOpenDialog(true);
-      return;
-    }
+  // const onGenerateTrip = async () => {
 
-    if (
-      (formData?.noOfdays > 5 && !formData?.location) ||
-      !formData?.budget ||
-      !formData?.traveler
-    ) {
-      toast("Please fill all the details");
-      return;
-    }
+  //   const user = localStorage.getItem("user");
+  //   if (!user) {
+  //     setOpenDialog(true);
+  //     return;
+  //   }
 
-    setLoading(true); // Show loading message
+  //   if (
+  //     (formData?.noOfdays > 5 && !formData?.location) ||
+  //     !formData?.budget ||
+  //     !formData?.traveler
+  //   ) {
+  //     toast("Please fill all the details");
+  //     return;
+  //   }
 
-    const FINAL_PROMPT = AI_PROMPT.replace(
-      "{location}",
-      formData?.location?.label
-    )
-      .replace("{totalDays}", formData?.noOfdays)
-      .replace("{traveler}", formData?.traveler)
-      .replace("{budget}", formData?.budget);
+  //   setLoading(true); // Show loading message
 
+  //   const FINAL_PROMPT = AI_PROMPT.replace(
+  //     "{location}",
+  //     formData?.location?.label
+  //   )
+  //     .replace("{totalDays}", formData?.noOfdays)
+  //     .replace("{traveler}", formData?.traveler)
+  //     .replace("{budget}", formData?.budget);
+
+  //   try {
+  //     const genAI = new GoogleGenerativeAI(import.meta.env.VITE_GEMINI_API_KEY);
+  //     // const model = genAI.getGenerativeModel({ model: "gemini-2.5-pro" });
+  //     const model = genAI.getGenerativeModel({
+  //       model: "gemini-2.5-pro",
+  //       generationConfig: {
+  //         responseMimeType: "application/json",
+  //       },
+  //     });
+  //     const chat = model.startChat();
+  //     const result = await chat.sendMessage(FINAL_PROMPT);
+
+  //     const response = await result.response.text();
+  //     await SaveTrip(response); // Pass tripData here
+  //     console.log("Generated Itinerary:", response);
+  //     toast.success("Trip generated successfully!");
+  //   } catch (error) {
+  //     console.error("Gemini Error:", error);
+  //     toast.error("Failed to generate trip. Please try again.");
+  //   } finally {
+  //     setLoading(false); // Hide loading
+  //   }
+  // };
+  // ...existing code...
+const onGenerateTrip = async () => {
+  const user = localStorage.getItem("user");
+  if (!user) {
+    setOpenDialog(true);
+    return;
+  }
+
+  if (
+    (formData?.noOfdays > 5 && !formData?.location) ||
+    !formData?.budget ||
+    !formData?.traveler
+  ) {
+    toast("Please fill all the details");
+    return;
+  }
+
+  setLoading(true);
+
+  const FINAL_PROMPT = AI_PROMPT.replace(
+    "{location}",
+    formData?.location?.label
+  )
+    .replace("{totalDays}", formData?.noOfdays)
+    .replace("{traveler}", formData?.traveler)
+    .replace("{budget}", formData?.budget);
+
+  try {
+    const genAI = new GoogleGenerativeAI(import.meta.env.VITE_GEMINI_API_KEY);
+    const model = genAI.getGenerativeModel({
+      model: "gemini-2.5-pro",
+      generationConfig: {
+        responseMimeType: "application/json",
+      },
+    });
+    const chat = model.startChat();
+    const result = await chat.sendMessage(FINAL_PROMPT);
+
+    let responseText = await result.response.text();
+    let parsedTrip;
+
+    // Try parsing directly
     try {
-      const genAI = new GoogleGenerativeAI(import.meta.env.VITE_GEMINI_API_KEY);
-      // const model = genAI.getGenerativeModel({ model: "gemini-2.5-pro" });
-      const model = genAI.getGenerativeModel({
-        model: "gemini-2.5-pro",
-        generationConfig: {
-          responseMimeType: "application/json",
-        },
-      });
-      const chat = model.startChat();
-      const result = await chat.sendMessage(FINAL_PROMPT);
-
-      const response = await result.response.text();
-      await SaveTrip(response); // Pass tripData here
-      console.log("Generated Itinerary:", response);
-      toast.success("Trip generated successfully!");
-    } catch (error) {
-      console.error("Gemini Error:", error);
-      toast.error("Failed to generate trip. Please try again.");
-    } finally {
-      setLoading(false); // Hide loading
+      parsedTrip = JSON.parse(responseText);
+    } catch (err) {
+      // Try to extract JSON from code block if present
+      const match = responseText.match(/```json([\s\S]*?)```/);
+      if (match) {
+        try {
+          parsedTrip = JSON.parse(match[1].trim());
+        } catch (e) {
+          throw new Error("AI response is not valid JSON.");
+        }
+      } else {
+        throw new Error("AI response is not valid JSON.");
+      }
     }
-  };
+
+    await SaveTrip(JSON.stringify(parsedTrip));
+    console.log("Generated Itinerary:", parsedTrip);
+    toast.success("Trip generated successfully!");
+  } catch (error) {
+    console.error("Gemini Error:", error);
+    toast.error("Failed to generate trip. Please try again.");
+  } finally {
+    setLoading(false);
+  }
+};
+
   const SaveTrip = async (TripData) => {
     const user = JSON.parse(localStorage.getItem("user"));
     const docID = Date.now().toString();
